@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Queue Management</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8f6f2; /* beige */
+        --primary: #b497d6; /* lavender */
+        --text: #2d2d2d;
+        --card: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Inter", sans-serif;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      header {
+        background: var(--primary);
+        color: white;
+        text-align: center;
+        padding: 2rem 1rem 1rem;
+        border-bottom: 4px solid rgba(0, 0, 0, 0.05);
+      }
+      header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+      }
+      header p {
+        font-size: 1rem;
+        opacity: 0.9;
+      }
+
+      .authors {
+        background: #e9e2f3; /* lighter lavender */
+        color: var(--text);
+        text-align: center;
+        padding: 1rem;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+      .authors strong {
+        display: block;
+        font-size: 1.1rem;
+        color: var(--primary);
+        margin-bottom: 0.3rem;
+      }
+
+      main {
+        flex: 1;
+        padding: 2rem 1rem;
+        max-width: 900px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      section {
+        margin-bottom: 2rem;
+        background: var(--card);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+      h2 {
+        font-size: 1.4rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+      }
+      .queue-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+      .queue-controls input {
+        padding: 0.5rem 1rem;
+        flex: 1 1 200px;
+        border: 1px solid #ccc;
+        border-radius: 0.5rem;
+      }
+      .queue-controls button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.5rem 1.2rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      .queue-controls button:hover {
+        background: #9b7bc8;
+      }
+      ul.queue-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding-left: 0;
+      }
+      ul.queue-list li {
+        background: var(--bg);
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border-left: 4px solid var(--primary);
+      }
+      footer {
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.9rem;
+        color: #666;
+      }
+      @media (max-width: 600px) {
+        header h1 {
+          font-size: 1.6rem;
+        }
+        .queue-controls {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .queue-controls button {
+          width: 100%;
+        }
+        .authors {
+          font-size: 0.95rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Library Queue Management</h1>
+      <p>Data Structures & Algorithms Prototype</p>
+    </header>
+
+    <div class="authors">
+      <strong>Made by:</strong>
+      K MEGHANA SAHITHI RA2411026010987 <br />
+      UMIKA K RA2411026010980 <br />
+      AKSHA ARULITAA RA2411026010956
+    </div>
+
+    <main>
+      <section>
+        <h2>Problem Statement</h2>
+        <p>
+          Students request to borrow/return books. Librarian serves one student
+          at a time using a FIFO queue. This system simulates the queue with
+          Enqueue, Dequeue, and Display operations.
+        </p>
+      </section>
+
+      <section>
+        <h2>Queue Simulation</h2>
+        <div class="queue-controls">
+          <input
+            type="text"
+            id="studentName"
+            placeholder="Enter student name"
+          />
+          <button onclick="addStudent()">Add Student</button>
+          <button onclick="serveStudent()">Serve Student</button>
+          <button onclick="displayQueue()">Display Queue</button>
+        </div>
+        <ul class="queue-list" id="queueList">
+          <!-- Queue will appear here -->
+        </ul>
+      </section>
+
+      <section>
+        <h2>How It Works</h2>
+        <p>
+          • <strong>Add Student:</strong> Adds student to queue (Enqueue).<br />
+          • <strong>Serve Student:</strong> Removes first student from queue
+          (Dequeue).<br />
+          • <strong>Display Queue:</strong> Shows current waiting list.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      let queue = [];
+
+      function updateUI() {
+        const list = document.getElementById("queueList");
+        list.innerHTML = "";
+        if (queue.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "No students in queue.";
+          list.appendChild(li);
+        } else {
+          queue.forEach((student, index) => {
+            const li = document.createElement("li");
+            li.textContent = `${index + 1}. ${student}`;
+            list.appendChild(li);
+          });
+        }
+      }
+
+      function addStudent() {
+        const nameInput = document.getElementById("studentName");
+        const name = nameInput.value.trim();
+        if (name) {
+          queue.push(name);
+          nameInput.value = "";
+          updateUI();
+        } else {
+          alert("Enter a student name first.");
+        }
+      }
+
+      function serveStudent() {
+        if (queue.length === 0) {
+          alert("No students in queue.");
+        } else {
+          const served = queue.shift();
+          alert(`${served} has been served (borrowed/returned a book).`);
+          updateUI();
+        }
+      }
+
+      function displayQueue() {
+        updateUI();
+      }
+
+      // initial
+      updateUI();
+    </script>
+  </body>
+</html>
